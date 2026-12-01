@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2024 SAP SE or an SAP affiliate company
+# SPDX-License-Identifier: Apache-2.0
+
+# This workflow verifies that REUSE.toml was not manually edited — it must
+# only be changed by running go-makefile-maker against Makefile.maker.yaml.
+name: Check generated files
+
+on:
+  pull_request:
+    branches:
+      - "*"
+
+jobs:
+  check-reuse-toml:
+    name: Check REUSE.toml matches Makefile.maker.yaml
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - name: Install go-makefile-maker
+        # go-makefile-maker has no versioned releases; @latest tracks the main branch
+        run: go install github.com/sapcc/go-makefile-maker@latest
+      - name: Set remote HEAD
+        # go-makefile-maker reads refs/remotes/origin/HEAD to detect the default
+        # branch, which actions/checkout does not set in a shallow clone.
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          git remote set-head origin main
+      - name: Regenerate REUSE.toml
+        run: go-makefile-maker
+      - name: Check for REUSE.toml drift
+        run: |
+          if ! git diff --exit-code REUSE.toml; then
+            echo ""
+            echo "REUSE.toml is out of sync with Makefile.maker.yaml."
+            echo "Run 'go-makefile-maker' locally and commit the updated REUSE.toml."
+            exit 1
+          fi
