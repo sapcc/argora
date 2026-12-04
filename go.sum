@@ -91,8 +91,8 @@ github.com/google/pprof v0.0.0-20260402051712-545e8a4df936 h1:EwtI+Al+DeppwYX2oX
 github.com/google/pprof v0.0.0-20260402051712-545e8a4df936/go.mod h1:MxpfABSjhmINe3F1It9d+8exIHFvUqtLIRCdOGNXqiI=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
-github.com/ironcore-dev/metal-maintenance-operator v0.1.1-0.20261119074956-d72b8eb31373 h1:/kq6uxr24WGqmmuzd853rnv32FI/10jVyXYGBgPCRlk=
-github.com/ironcore-dev/metal-maintenance-operator v0.1.1-0.20261119074956-d72b8eb31373/go.mod h1:x0QacsFzwmXRj1dmDFSts3vkNrc2qwMBftatUXVkzYk=
+github.com/ironcore-dev/metal-maintenance-operator v0.1.1-0.20261204091255-e0811c6a0b0f h1:tz/IFgjdloOo3qadQue+yU+vFs4+EmDnEN7+2pFd884=
+github.com/ironcore-dev/metal-maintenance-operator v0.1.1-0.20261204091255-e0811c6a0b0f/go.mod h1:GNwxbA6A+1Cf6jK5UG4VG5k4Vj5WkNG1TBqISw/dfII=
 github.com/ironcore-dev/metal-operator v0.8.1-0.20261118074636-7f387b6ad836 h1:uFlWAfVrE7osTO/G4jjkjftxiOUNOjrzcq3d29YhQCc=
 github.com/ironcore-dev/metal-operator v0.8.1-0.20261118074636-7f387b6ad836/go.mod h1:JwOmx2ojC8vNIcapLAW3kUop326CRHal/NylLJZJvXg=
 github.com/joshdk/go-junit v1.0.0 h1:S86cUKIdwBHWwA6xCmFlf3RTLfVXYQfvanM5Uh+K6GE=
