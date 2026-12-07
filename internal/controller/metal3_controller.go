@@ -47,6 +47,7 @@ var (
 		"poweredge-r7615":            rootHintBOSS,
 		"dell-poweredge-r7715":       rootHintBOSS,
 		"poweredge-r7715":            rootHintBOSS,
+		"poweredge-r6715":            rootHintBOSS,
 		"thinksystem-sr650":          "ThinkSystem M.2 VD",
 		"thinksystem-sr655-v3":       "NVMe 2-Bay",
 		"thinksystem-sr650-v3":       "NVMe 2-Bay",
@@ -62,6 +63,7 @@ var (
 		"PowerEdge R660":         "en*f1np*",
 		"PowerEdge R7615":        "en*f*np*",
 		"PowerEdge R7715":        "eno*np*",
+		"PowerEdge R6715":        "eno*np*",
 		"Proliant DL320 Gen11":   "en*f1np*",
 		"ProLiant DL345 Gen11v2": "en*f*np*",
 	}
