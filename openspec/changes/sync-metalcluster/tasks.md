@@ -30,6 +30,7 @@
 ## 6. Integration verification
 
 - [x] 6.1 Run the full test suite (`make check`) and confirm it passes with no new failures.
+- [x] 6.3 Populate `ServerEntry.RemoteboardHostname` from IPAM DNS name: extend `getRemoteboardEntry` → `getRemoteboardInfo` to also call `IPAM().GetIPAddressForInterface(iface.ID)` and return the DNS name as `hostname`; update `buildGroups` to set `RemoteboardHostname`; add IPAMMock stubs and hostname test cases to `ironcore_metalcluster_test.go`.
 - [ ] 6.2 Run Argora locally in a kind cluster via `make tilt` with `--sync-metalcluster` set in the Tilt values, create a test `ClusterImport`, and verify a `MetalCluster` CR and at least one `OOBSubnet` CR are created with expected field values.
 
 ## Workflow follow-up

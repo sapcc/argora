@@ -11,6 +11,7 @@ All Netbox data needed for both CRs is already reachable with existing Netbox cl
 | `ServerEntry.Name` | `device.Name` |
 | `ServerEntry.Serial` | `device.Serial` |
 | `ServerEntry.RemoteboardMAC` | `DCIM().GetInterfaceForDevice(device, "remoteboard").MacAddress` |
+| `ServerEntry.RemoteboardHostname` | `IPAM().GetIPAddressForInterface(iface.ID).DNSName`; empty string when IPAM returns no DNS name or fails (non-fatal) |
 | `ServerEntry.Interfaces` | `DCIM().GetInterfacesForDevice(device)` (exists, used by `reconcileServerWiring`) |
 | `OOBSubnet.CIDR` | mask of `device.OOBIp.Address` (no Netbox call) |
 | `OOBSubnet.Gateway` | first host in CIDR (no Netbox call) |
