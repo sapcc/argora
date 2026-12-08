@@ -30,13 +30,19 @@ For each Netbox cluster matched by a `ClusterImport` selector, Argora SHALL crea
 - **THEN** the `MetalCluster` CR's `spec.servers` list is updated to reflect the current active device set
 
 ### Requirement: MetalCluster server entries
-Each active device in a Netbox cluster SHALL be represented as a `ServerEntry` in the `MetalCluster` spec with `name`, `serial`, `remoteboardMAC`, `interfaces`, and `labels` populated from Netbox.
+Each active device in a Netbox cluster SHALL be represented as a `ServerEntry` in the `MetalCluster` spec with `name`, `serial`, `remoteboardMAC`, `remoteboardHostname`, `interfaces`, and `labels` populated from Netbox.
 
 #### Scenario: Server entry fields populated
 - **WHEN** Argora builds a `ServerEntry` for an active device
 - **THEN** `name` equals the device name in Netbox
 - **AND** `serial` equals the device's chassis serial number from Netbox
 - **AND** `remoteboardMAC` equals the MAC address of the device's `remoteboard` interface in Netbox
+- **AND** `remoteboardHostname` equals the DNS name of the IPAM IP address assigned to the `remoteboard` interface in Netbox
+
+#### Scenario: RemoteboardHostname left empty when IPAM has no DNS name
+- **WHEN** the IPAM IP address assigned to the `remoteboard` interface has an empty `DNSName`
+- **OR** the IPAM lookup fails
+- **THEN** `remoteboardHostname` is set to `""` (empty string), and the `ServerEntry` is still created normally
 
 #### Scenario: Inactive device excluded
 - **WHEN** a device in a Netbox cluster has status other than `active`

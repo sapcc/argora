@@ -74,7 +74,7 @@ func buildGroups(ctx context.Context, devices []models.Device, cluster *models.C
 			clusterRegion = region
 		}
 
-		remoteboardMAC, remoteboardEntry, err := getRemoteboardEntry(nb, device)
+		remoteboardMAC, remoteboardHostname, remoteboardEntry, err := getRemoteboardInfo(nb, device)
 		if err != nil {
 			logger.Info("unable to get remoteboard interface, continuing without it", "device", device.Name, "error", err)
 		}
@@ -102,11 +102,12 @@ func buildGroups(ctx context.Context, devices []models.Device, cluster *models.C
 			bbOrder = append(bbOrder, bbName)
 		}
 		bbMap[bbName].servers = append(bbMap[bbName].servers, moov1alpha1.ServerEntry{
-			Name:           device.Name,
-			Serial:         device.Serial,
-			RemoteboardMAC: remoteboardMAC,
-			Interfaces:     ifaceEntries,
-			Labels:         serverLabels,
+			Name:                device.Name,
+			Serial:              device.Serial,
+			RemoteboardMAC:      remoteboardMAC,
+			RemoteboardHostname: remoteboardHostname,
+			Interfaces:          ifaceEntries,
+			Labels:              serverLabels,
 		})
 	}
 
@@ -133,18 +134,26 @@ func buildGroups(ctx context.Context, devices []models.Device, cluster *models.C
 	return clusterLabels, groups, nil
 }
 
-// getRemoteboardEntry fetches the remoteboard interface MAC and returns both the MAC string
-// and an InterfaceEntry with type oob. Returns empty string and nil entry on error (non-fatal).
-func getRemoteboardEntry(nb netbox.Netbox, device *models.Device) (string, *moov1alpha1.InterfaceEntry, error) {
+// getRemoteboardInfo fetches the remoteboard interface MAC address, DNS hostname, and InterfaceEntry.
+// The hostname is sourced from the IPAM IP address assigned to the interface. If the IPAM lookup
+// fails or the DNS name is empty, hostname is returned as "" (non-fatal). Returns empty strings
+// and nil entry when the interface itself cannot be fetched.
+func getRemoteboardInfo(nb netbox.Netbox, device *models.Device) (mac, hostname string, entry *moov1alpha1.InterfaceEntry, err error) {
 	iface, err := nb.DCIM().GetInterfaceForDevice(device, remoteboardInterfaceName)
 	if err != nil {
-		return "", nil, err
+		return "", "", nil, err
 	}
 	if iface.MacAddress == "" {
-		return "", nil, nil
+		return "", "", nil, nil
 	}
-	mac := strings.ToLower(iface.MacAddress)
-	return mac, &moov1alpha1.InterfaceEntry{
+	mac = strings.ToLower(iface.MacAddress)
+
+	ipAddr, ipErr := nb.IPAM().GetIPAddressForInterface(iface.ID)
+	if ipErr == nil && ipAddr != nil {
+		hostname = ipAddr.DNSName
+	}
+
+	return mac, hostname, &moov1alpha1.InterfaceEntry{
 		Type: moov1alpha1.InterfaceTypeOOB,
 		MAC:  mac,
 		Name: iface.Name,

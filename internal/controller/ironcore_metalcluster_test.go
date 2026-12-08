@@ -115,30 +115,86 @@ var _ = Describe("MetalCluster helpers", func() {
 		})
 	})
 
-	Describe("getRemoteboardEntry", func() {
-		It("returns MAC and oob entry when remoteboard interface has a MAC", func() {
+	Describe("getRemoteboardInfo", func() {
+		It("returns MAC, DNS hostname, and oob entry when remoteboard interface has a MAC and IPAM DNS name", func() {
 			dcimMock := &mock.DCIMMock{
 				GetInterfaceForDeviceFunc: func(device *models.Device, ifaceName string) (*models.Interface, error) {
 					Expect(ifaceName).To(Equal(remoteboardInterfaceName))
 					return &models.Interface{
-						Name:       remoteboardInterfaceName,
-						MacAddress: "AA:BB:CC:DD:EE:FF",
+						NestedInterface: models.NestedInterface{ID: 42},
+						Name:            remoteboardInterfaceName,
+						MacAddress:      "AA:BB:CC:DD:EE:FF",
 					}, nil
 				},
 			}
-			nb := &mock.NetBoxMock{DCIMMock: dcimMock}
+			ipamMock := &mock.IPAMMock{
+				GetIPAddressForInterfaceFunc: func(interfaceID int) (*models.IPAddress, error) {
+					Expect(interfaceID).To(Equal(42))
+					return &models.IPAddress{DNSName: "node001-bb001.bmc.example.com"}, nil
+				},
+			}
+			nb := &mock.NetBoxMock{DCIMMock: dcimMock, IPAMMock: ipamMock}
 			device := &models.Device{Name: "node001-bb001"}
 
-			mac, entry, err := getRemoteboardEntry(nb, device)
+			mac, hostname, entry, err := getRemoteboardInfo(nb, device)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(mac).To(Equal("aa:bb:cc:dd:ee:ff"))
+			Expect(hostname).To(Equal("node001-bb001.bmc.example.com"))
 			Expect(entry).ToNot(BeNil())
 			Expect(entry.Type).To(Equal(moov1alpha1.InterfaceTypeOOB))
 			Expect(entry.MAC).To(Equal("aa:bb:cc:dd:ee:ff"))
 			Expect(entry.Name).To(Equal(remoteboardInterfaceName))
 		})
 
-		It("returns empty string and nil entry when MAC is empty", func() {
+		It("returns empty hostname when IPAM returns empty DNSName", func() {
+			dcimMock := &mock.DCIMMock{
+				GetInterfaceForDeviceFunc: func(device *models.Device, ifaceName string) (*models.Interface, error) {
+					return &models.Interface{
+						Name:       remoteboardInterfaceName,
+						MacAddress: "AA:BB:CC:DD:EE:FF",
+					}, nil
+				},
+			}
+			ipamMock := &mock.IPAMMock{
+				GetIPAddressForInterfaceFunc: func(interfaceID int) (*models.IPAddress, error) {
+					return &models.IPAddress{DNSName: ""}, nil
+				},
+			}
+			nb := &mock.NetBoxMock{DCIMMock: dcimMock, IPAMMock: ipamMock}
+			device := &models.Device{Name: "node001-bb001"}
+
+			mac, hostname, entry, err := getRemoteboardInfo(nb, device)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(mac).To(Equal("aa:bb:cc:dd:ee:ff"))
+			Expect(hostname).To(Equal(""))
+			Expect(entry).ToNot(BeNil())
+		})
+
+		It("returns empty hostname (non-fatal) when IPAM call fails", func() {
+			dcimMock := &mock.DCIMMock{
+				GetInterfaceForDeviceFunc: func(device *models.Device, ifaceName string) (*models.Interface, error) {
+					return &models.Interface{
+						Name:       remoteboardInterfaceName,
+						MacAddress: "AA:BB:CC:DD:EE:FF",
+					}, nil
+				},
+			}
+			ipamMock := &mock.IPAMMock{
+				GetIPAddressForInterfaceFunc: func(interfaceID int) (*models.IPAddress, error) {
+					return nil, errors.New("ipam unavailable")
+				},
+			}
+			nb := &mock.NetBoxMock{DCIMMock: dcimMock, IPAMMock: ipamMock}
+			device := &models.Device{Name: "node001-bb001"}
+
+			mac, hostname, entry, err := getRemoteboardInfo(nb, device)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(mac).To(Equal("aa:bb:cc:dd:ee:ff"))
+			Expect(hostname).To(Equal(""))
+			Expect(entry).ToNot(BeNil())
+		})
+
+		It("returns empty strings and nil entry when MAC is empty", func() {
 			dcimMock := &mock.DCIMMock{
 				GetInterfaceForDeviceFunc: func(device *models.Device, ifaceName string) (*models.Interface, error) {
 					return &models.Interface{
@@ -150,9 +206,10 @@ var _ = Describe("MetalCluster helpers", func() {
 			nb := &mock.NetBoxMock{DCIMMock: dcimMock}
 			device := &models.Device{Name: "node001-bb001"}
 
-			mac, entry, err := getRemoteboardEntry(nb, device)
+			mac, hostname, entry, err := getRemoteboardInfo(nb, device)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(mac).To(Equal(""))
+			Expect(hostname).To(Equal(""))
 			Expect(entry).To(BeNil())
 		})
 
@@ -165,9 +222,10 @@ var _ = Describe("MetalCluster helpers", func() {
 			nb := &mock.NetBoxMock{DCIMMock: dcimMock}
 			device := &models.Device{Name: "node001-bb001"}
 
-			mac, entry, err := getRemoteboardEntry(nb, device)
+			mac, hostname, entry, err := getRemoteboardInfo(nb, device)
 			Expect(err).To(HaveOccurred())
 			Expect(mac).To(Equal(""))
+			Expect(hostname).To(Equal(""))
 			Expect(entry).To(BeNil())
 		})
 	})
@@ -194,7 +252,12 @@ var _ = Describe("MetalCluster helpers", func() {
 					return ifaces, nil
 				},
 			}
-			return &mock.NetBoxMock{DCIMMock: dcimMock}
+			ipamMock := &mock.IPAMMock{
+				GetIPAddressForInterfaceFunc: func(interfaceID int) (*models.IPAddress, error) {
+					return &models.IPAddress{DNSName: ""}, nil
+				},
+			}
+			return &mock.NetBoxMock{DCIMMock: dcimMock, IPAMMock: ipamMock}
 		}
 
 		It("skips inactive devices and returns empty groups", func() {
@@ -296,6 +359,44 @@ var _ = Describe("MetalCluster helpers", func() {
 			Expect(entry.Labels).To(HaveKeyWithValue("kubernetes.metal.cloud.sap/platform", "ubuntu-22-04"))
 		})
 
+		It("populates RemoteboardHostname from IPAM DNS name", func() {
+			devices := []models.Device{
+				{
+					Name:   "node001-bb001",
+					Status: models.DeviceStatus{Value: deviceStatusActive},
+					Site:   models.NestedSite{Slug: "qa-de-1a"},
+				},
+			}
+			dcimMock := &mock.DCIMMock{
+				GetRegionForDeviceFunc: func(device *models.Device) (string, error) {
+					return "eu-de-1", nil
+				},
+				GetInterfaceForDeviceFunc: func(device *models.Device, ifaceName string) (*models.Interface, error) {
+					return &models.Interface{
+						NestedInterface: models.NestedInterface{ID: 99},
+						Name:            remoteboardInterfaceName,
+						MacAddress:      "AA:BB:CC:DD:EE:FF",
+					}, nil
+				},
+				GetInterfacesForDeviceFunc: func(device *models.Device) ([]models.Interface, error) {
+					return nil, nil
+				},
+			}
+			ipamMock := &mock.IPAMMock{
+				GetIPAddressForInterfaceFunc: func(interfaceID int) (*models.IPAddress, error) {
+					Expect(interfaceID).To(Equal(99))
+					return &models.IPAddress{DNSName: "node001-bb001.bmc.example.com"}, nil
+				},
+			}
+			nb := &mock.NetBoxMock{DCIMMock: dcimMock, IPAMMock: ipamMock}
+
+			_, groups, err := buildGroups(ctx, devices, cluster, nb)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(groups).To(HaveLen(1))
+			Expect(groups[0].Servers).To(HaveLen(1))
+			Expect(groups[0].Servers[0].RemoteboardHostname).To(Equal("node001-bb001.bmc.example.com"))
+		})
+
 		It("groups two devices with the same bb into one group", func() {
 			devices := []models.Device{
 				{
@@ -363,7 +464,11 @@ var _ = Describe("MetalCluster helpers", func() {
 					return nil, nil
 				},
 			}
-			nb := &mock.NetBoxMock{DCIMMock: dcimMock}
+			nb := &mock.NetBoxMock{DCIMMock: dcimMock, IPAMMock: &mock.IPAMMock{
+				GetIPAddressForInterfaceFunc: func(interfaceID int) (*models.IPAddress, error) {
+					return &models.IPAddress{DNSName: ""}, nil
+				},
+			}}
 
 			_, groups, err := buildGroups(ctx, devices, cluster, nb)
 			Expect(err).ToNot(HaveOccurred())
@@ -814,7 +919,12 @@ var _ = Describe("MetalCluster helpers", func() {
 					return nil, nil
 				},
 			}
-			return &mock.NetBoxMock{DCIMMock: dcimMock}
+			ipamMock := &mock.IPAMMock{
+				GetIPAddressForInterfaceFunc: func(interfaceID int) (*models.IPAddress, error) {
+					return &models.IPAddress{DNSName: ""}, nil
+				},
+			}
+			return &mock.NetBoxMock{DCIMMock: dcimMock, IPAMMock: ipamMock}
 		}
 
 		It("creates exactly one Subnet CR when two remoteboard nodes share the same OOB subnet", func() {
