@@ -91,7 +91,7 @@ func (r *IPPoolImportReconciler) Reconcile(ctx context.Context, req ctrl.Request
 		return ctrl.Result{}, err
 	}
 
-	err = r.credentials.Reload()
+	err = r.credentials.ReloadNetboxOnly()
 	if err != nil {
 		logger.Error(err, "unable to reload credentials")
 

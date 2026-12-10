@@ -221,6 +221,25 @@ var _ = Describe("IPPoolImport Controller", func() {
 			expectStatus(argorav1alpha1.Ready, typeNamespacedIPPoolImportName, "")
 		})
 
+		It("should reconcile with only Netbox credentials", func() {
+			netBoxMock := prepareNetboxMock()
+			netboxOnlyReader := &mock.FileReaderMock{
+				FileContent: map[string]string{
+					"/etc/credentials/credentials.json": `{"netboxToken": "token"}`,
+				},
+			}
+			controllerReconciler := createIPPoolImportReconciler(netBoxMock, netboxOnlyReader)
+
+			res, err := controllerReconciler.Reconcile(ctx, reconcile.Request{NamespacedName: typeNamespacedIPPoolImportName})
+			Expect(err).ToNot(HaveOccurred())
+			Expect(res.RequeueAfter).To(Equal(reconcileInterval))
+
+			pool := &ipamv1alpha2.GlobalInClusterIPPool{}
+			Expect(k8sClient.Get(ctx, typeNamespacedIPPoolName1, pool)).To(Succeed())
+			expectIPPool(pool, iPPoolName1, iPPoolPrefix1, iPPoolPrefixMask1, nil)
+			expectStatus(argorav1alpha1.Ready, typeNamespacedIPPoolImportName, "")
+		})
+
 		It("should successfully create a GlobalInClusterIPPool CR with Name Override", func() {
 			// given
 			netBoxMock := prepareNetboxMock()
