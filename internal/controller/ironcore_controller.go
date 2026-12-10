@@ -172,9 +172,19 @@ func (r *IronCoreReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 		return ctrl.Result{}, err
 	}
 
+	activeMetalClusters := make(map[string]struct{})
 	for _, clusterSelector := range clusterImportCR.Spec.Clusters {
-		err = r.reconcileClusterSelection(ctx, clusterImportCR, clusterSelector)
+		err = r.reconcileClusterSelection(ctx, clusterImportCR, clusterSelector, activeMetalClusters)
 		if err != nil {
+			return ctrl.Result{}, err
+		}
+	}
+	if r.syncMetalCluster {
+		if err := r.pruneMetalClusters(ctx, activeMetalClusters, clusterImportCR.Name); err != nil {
+			r.statusHandler.SetCondition(clusterImportCR, argorav1alpha1.NewReasonWithMessage(argorav1alpha1.ConditionReasonClusterImportFailed))
+			if errUpdateStatus := r.statusHandler.UpdateToError(ctx, clusterImportCR, fmt.Errorf("unable to prune MetalClusters: %w", err)); errUpdateStatus != nil {
+				return ctrl.Result{}, errUpdateStatus
+			}
 			return ctrl.Result{}, err
 		}
 	}
@@ -222,7 +232,7 @@ func (r *IronCoreReconciler) handleDeletion(ctx context.Context, clusterImportCR
 	return nil
 }
 
-func (r *IronCoreReconciler) reconcileClusterSelection(ctx context.Context, clusterImportCR *argorav1alpha1.ClusterImport, clusterSelector *argorav1alpha1.ClusterSelector) error {
+func (r *IronCoreReconciler) reconcileClusterSelection(ctx context.Context, clusterImportCR *argorav1alpha1.ClusterImport, clusterSelector *argorav1alpha1.ClusterSelector, activeMetalClusters map[string]struct{}) error {
 	logger := log.FromContext(ctx)
 	logger.Info("fetching clusters data", "name", clusterSelector.Name, "region", clusterSelector.Region, "type", clusterSelector.Type)
 
@@ -238,7 +248,6 @@ func (r *IronCoreReconciler) reconcileClusterSelection(ctx context.Context, clus
 		return err
 	}
 
-	activeMetalClusters := make(map[string]struct{})
 	for _, cluster := range clusters {
 		logger.Info("reconciling cluster", "cluster", cluster.Name, "ID", cluster.ID)
 
@@ -281,16 +290,6 @@ func (r *IronCoreReconciler) reconcileClusterSelection(ctx context.Context, clus
 					return err
 				}
 			}
-		}
-	}
-
-	if r.syncMetalCluster {
-		if err := r.pruneMetalClusters(ctx, activeMetalClusters, clusterImportCR.Name); err != nil {
-			r.statusHandler.SetCondition(clusterImportCR, argorav1alpha1.NewReasonWithMessage(argorav1alpha1.ConditionReasonClusterImportFailed))
-			if errUpdateStatus := r.statusHandler.UpdateToError(ctx, clusterImportCR, fmt.Errorf("unable to prune MetalClusters: %w", err)); errUpdateStatus != nil {
-				return errUpdateStatus
-			}
-			return err
 		}
 	}
 
