@@ -146,8 +146,8 @@ github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0t
 github.com/rogpeppe/go-internal v1.14.1/go.mod h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc=
 github.com/sapcc/go-api-declarations v1.25.1 h1:Lrbf8TZY/ARg0J9IrlrObqnXjrzSzmYKQd/L/a71Lsg=
 github.com/sapcc/go-api-declarations v1.25.1/go.mod h1:bJkK8wphzlmUmN5lxBv8BbfxUXMOkW+UiC10xBHXsFs=
-github.com/sapcc/go-netbox-go v0.0.0-20261203170236-0389136d9689 h1:5FmFpy8Y+FFfLc5Xva7Bus3dDg97IMtcVeNYOyre1ps=
-github.com/sapcc/go-netbox-go v0.0.0-20261203170236-0389136d9689/go.mod h1:GRVSzFWEAmoeMR2Zj2IX6mQRemj8pD9TD9YFMlrWNno=
+github.com/sapcc/go-netbox-go v0.0.0-20261210110715-141308151d6d h1:y1Kw0sDsk3NPuEoV9Xk8c7ehE2azZjRybCsrLGlOwhE=
+github.com/sapcc/go-netbox-go v0.0.0-20261210110715-141308151d6d/go.mod h1://6EzoR+MR6riH4COsPQj2SNi0AIw92bRLrgdI0W+Pc=
 github.com/seborama/govcr v4.5.0+incompatible h1:XvdHtXi0d4cUAn+0aWolvwfS3nmhNC8Z+yMQwn/M64I=
 github.com/seborama/govcr v4.5.0+incompatible/go.mod h1:EgcISudCCYDLzbiAImJ8i7kk4+wTA44Kp+j4S0LhASI=
 github.com/spf13/pflag v1.1.0 h1:6W6MbVUrnMb8PEhjkqwsVLY7ryuzRfFHF4mQd7L94ag=
