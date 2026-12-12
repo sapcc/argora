@@ -7,10 +7,10 @@ require (
 	github.com/SAP-cloud-infrastructure/metaldhcp v0.0.0-20261123112144-07bd42b2f697
 	github.com/dspinhirne/netaddr-go/v2 v2.0.0
 	github.com/go-logr/logr v1.4.4
-	github.com/ironcore-dev/metal-maintenance-operator v0.1.1-0.20261119074956-d72b8eb31373
-	github.com/ironcore-dev/metal-operator v0.8.1-0.20261118074636-7f387b6ad836
+	github.com/ironcore-dev/metal-maintenance-operator v0.1.1-0.20261211102237-ff949d894785
+	github.com/ironcore-dev/metal-operator v0.8.1-0.20261210143135-085d893db67f
 	github.com/metal3-io/baremetal-operator/apis v0.9.1
-	github.com/onsi/ginkgo/v2 v2.34.0
+	github.com/onsi/ginkgo/v2 v2.35.0
 	github.com/onsi/gomega v1.44.0
 	github.com/pkg/errors v0.9.1
 	github.com/sapcc/go-api-declarations v1.25.1
@@ -72,7 +72,7 @@ require (
 	github.com/prometheus/common v0.72.0 // indirect
 	github.com/prometheus/procfs v0.22.0 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
-	github.com/stmcginnis/gofish v0.27.0 // indirect
+	github.com/stmcginnis/gofish v0.28.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	go.mongodb.org/mongo-driver v1.17.7 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
