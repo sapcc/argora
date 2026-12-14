@@ -49,6 +49,26 @@ func TestGenerateIPPoolName(t *testing.T) {
 			want: "compute-a0-eu-central-1",
 		},
 		{
+			name: "KVM hyphen before KVM",
+			vlan: "INFRA-KVM_a0-TRANSIT",
+			want: "compute-a0-eu-central-1",
+		},
+		{
+			name: "KVM hyphens at both separators",
+			vlan: "INFRA-KVM-a0-TRANSIT",
+			want: "compute-a0-eu-central-1",
+		},
+		{
+			name: "KVM hyphens case insensitive",
+			vlan: "infra-kvm-A0-transit",
+			want: "compute-a0-eu-central-1",
+		},
+		{
+			name:      "KVM hyphen before KVM AZ mismatch",
+			vlan:      "INFRA-KVM_b0-TRANSIT",
+			wantError: `VLAN "INFRA-KVM_b0-TRANSIT" availability zone "b" does not match site "eu-central-1a"`,
+		},
+		{
 			name: "KVM hyphen second pool",
 			vlan: "INFRA_KVM-b1-TRANSIT",
 			site: "eu-central-1b",

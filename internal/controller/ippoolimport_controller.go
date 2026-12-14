@@ -241,7 +241,7 @@ func generateIPPoolName(ipPoolSelector *argorav1alpha1.IPPoolSelector, prefix *m
 	if strings.Contains(prefix.Role.Slug, ComputeTransitPrefixRoleName) {
 		azLetter := strings.TrimPrefix(prefix.Site.Slug, strings.ToLower(ipPoolSelector.Region))
 
-		kvmPattern := regexp.MustCompile(`(?i)^INFRA_KVM[-_]([a-z])([0-9]+)-TRANSIT$`)
+		kvmPattern := regexp.MustCompile(`(?i)^INFRA[-_]KVM[-_]([a-z])([0-9]+)-TRANSIT$`)
 		if matches := kvmPattern.FindStringSubmatch(prefix.Vlan.Name); len(matches) == 3 {
 			vlanAZ := strings.ToLower(matches[1])
 			if vlanAZ != azLetter {
