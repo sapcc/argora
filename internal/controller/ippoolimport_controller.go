@@ -241,6 +241,21 @@ func generateIPPoolName(ipPoolSelector *argorav1alpha1.IPPoolSelector, prefix *m
 	if strings.Contains(prefix.Role.Slug, ComputeTransitPrefixRoleName) {
 		azLetter := strings.TrimPrefix(prefix.Site.Slug, strings.ToLower(ipPoolSelector.Region))
 
+		kvmPattern := regexp.MustCompile(`(?i)^INFRA[-_]KVM[-_]([a-z])([0-9]+)-TRANSIT$`)
+		if matches := kvmPattern.FindStringSubmatch(prefix.Vlan.Name); len(matches) == 3 {
+			vlanAZ := strings.ToLower(matches[1])
+			if vlanAZ != azLetter {
+				return "", fmt.Errorf("VLAN %q availability zone %q does not match site %q", prefix.Vlan.Name, vlanAZ, prefix.Site.Slug)
+			}
+
+			index, err := strconv.Atoi(matches[2])
+			if err != nil {
+				return "", fmt.Errorf("invalid compute index in VLAN %q: %w", prefix.Vlan.Name, err)
+			}
+
+			return fmt.Sprintf("%s-%s%d-%s", ipPoolSelector.NamePrefix, azLetter, index, strings.ToLower(ipPoolSelector.Region)), nil
+		}
+
 		// if contains "compute1" it should be "%s-%s0-%s", if "compute2" it should be "%s-%s1-%s", and so on
 		re := regexp.MustCompile(`(?i)compute(\d+)`)
 		if matches := re.FindStringSubmatch(prefix.Vlan.Name); len(matches) > 1 {
