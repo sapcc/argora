@@ -13,7 +13,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.34.0
 	github.com/onsi/gomega v1.44.0
 	github.com/pkg/errors v0.9.1
-	github.com/sapcc/go-api-declarations v1.25.1
+	github.com/sapcc/go-api-declarations v1.26.0
 	github.com/sapcc/go-netbox-go v0.0.0-20261210110715-141308151d6d
 	go.uber.org/zap v1.27.1
 	golang.org/x/time v0.15.0
