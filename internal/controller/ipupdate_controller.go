@@ -103,7 +103,7 @@ func (r *IPUpdateReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 	logger = logger.WithValues("ipAddress", prefix.String())
 	ctx = log.IntoContext(ctx, logger)
 
-	err = r.credentials.Reload()
+	err = r.credentials.ReloadNetboxOnly()
 	if err != nil {
 		logger.Error(err, "unable to reload credentials")
 		return ctrl.Result{}, err

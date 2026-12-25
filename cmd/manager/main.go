@@ -197,11 +197,9 @@ func main() {
 		}
 	}
 
-	if !flagVar.syncMetalCluster {
-		if err = controller.NewUpdateReconciler(mgr, creds, status.NewUpdateStatusHandler(mgr.GetClient()), netbox.NewNetbox(flagVar.netboxURL), flagVar.reconcileInterval).SetupWithManager(mgr, rateLimiter); err != nil {
-			setupLog.Error(err, "unable to create controller", "controller", "update")
-			os.Exit(1)
-		}
+	if err = controller.NewUpdateReconciler(mgr, creds, status.NewUpdateStatusHandler(mgr.GetClient()), netbox.NewNetbox(flagVar.netboxURL), flagVar.reconcileInterval).SetupWithManager(mgr, rateLimiter); err != nil {
+		setupLog.Error(err, "unable to create controller", "controller", "update")
+		os.Exit(1)
 	}
 
 	if err = controller.NewIPPoolImportReconciler(mgr, creds, status.NewIPPoolImportStatusHandler(mgr.GetClient()), netbox.NewNetbox(flagVar.netboxURL), flagVar.reconcileInterval).SetupWithManager(mgr, rateLimiter); err != nil {
@@ -209,11 +207,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	if !flagVar.syncMetalCluster {
-		if err = controller.NewIPUpdateReconciler(mgr, creds, netbox.NewNetbox(flagVar.netboxURL)).SetupWithManager(mgr); err != nil {
-			setupLog.Error(err, "unable to create controller", "controller", "ipupdate")
-			os.Exit(1)
-		}
+	if err = controller.NewIPUpdateReconciler(mgr, creds, netbox.NewNetbox(flagVar.netboxURL)).SetupWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create controller", "controller", "ipupdate")
+		os.Exit(1)
 	}
 	// +kubebuilder:scaffold:builder
 
