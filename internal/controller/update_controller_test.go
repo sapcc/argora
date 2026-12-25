@@ -201,6 +201,21 @@ var _ = Describe("Update Controller", func() {
 			expectStatus(argorav1alpha1.Ready, "")
 		})
 
+		It("should reconcile with only Netbox credentials", func() {
+			netBoxMock := prepareNetboxMock()
+			netboxOnlyReader := &mock.FileReaderMock{
+				FileContent: map[string]string{
+					"/etc/credentials/credentials.json": `{"netboxToken": "token"}`,
+				},
+			}
+			controllerReconciler := createUpdateReconciler(netBoxMock, netboxOnlyReader)
+
+			res, err := controllerReconciler.Reconcile(ctx, reconcile.Request{NamespacedName: typeNamespacedUpdateName})
+			Expect(err).ToNot(HaveOccurred())
+			Expect(res.RequeueAfter).To(Equal(reconcileInterval))
+			expectStatus(argorav1alpha1.Ready, "")
+		})
+
 		It("should successfully reconcile if cluster selection is only by name", func() {
 			// given
 			netBoxMock := prepareNetboxMock()
