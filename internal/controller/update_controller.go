@@ -91,7 +91,7 @@ func (r *UpdateReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 		return ctrl.Result{}, err
 	}
 
-	err = r.credentials.Reload()
+	err = r.credentials.ReloadNetboxOnly()
 	if err != nil {
 		logger.Error(err, "unable to reload credentials")
 

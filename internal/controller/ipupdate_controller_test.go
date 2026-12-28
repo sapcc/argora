@@ -295,6 +295,24 @@ var _ = Describe("IP Update Controller", func() {
 			Expect(ipAddress.Annotations).To(HaveKeyWithValue("netbox.argora.cloud.sap/interface-id", "123"))
 		})
 
+		It("should reconcile with only Netbox credentials", func() {
+			netBoxMock := prepareNetboxMock()
+			netboxOnlyReader := &mock.FileReaderMock{
+				FileContent: map[string]string{
+					"/etc/credentials/credentials.json": `{"netboxToken": "token"}`,
+				},
+			}
+			controllerReconciler := createIPUpdateReconciler(netBoxMock, netboxOnlyReader)
+
+			_, err := controllerReconciler.Reconcile(ctx, reconcile.Request{NamespacedName: typeNamespacedUpdateName})
+			Expect(err).ToNot(HaveOccurred())
+
+			ipAddress := &ipamv1.IPAddress{}
+			Expect(k8sClient.Get(ctx, typeNamespacedUpdateName, ipAddress)).To(Succeed())
+			Expect(ipAddress.Annotations).To(HaveKeyWithValue("netbox.argora.cloud.sap/device-id", "321"))
+			Expect(ipAddress.Annotations).To(HaveKeyWithValue("netbox.argora.cloud.sap/interface-id", "123"))
+		})
+
 		It("fails when IPAddressClaim does not exist", func() {
 			netBoxMock := prepareNetboxMock()
 			controllerReconciler := createIPUpdateReconciler(netBoxMock, fileReaderMock)
